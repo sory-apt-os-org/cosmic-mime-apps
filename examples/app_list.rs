@@ -3,7 +3,7 @@
 fn main() {
     let mut list = cosmic_mime_apps::List::default();
     list.load_from_paths(&cosmic_mime_apps::list_paths());
-    let assocs = cosmic_mime_apps::associations::by_app(&list);
+    let assocs = cosmic_mime_apps::associations::load_from_disk(&list);
 
     for mime in cosmic_mime_apps::configured_mime_types(&assocs) {
         println!("{mime}:");

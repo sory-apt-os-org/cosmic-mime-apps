@@ -3,7 +3,7 @@
 
 pub mod associations;
 #[doc(inline)]
-pub use associations::App;
+pub use associations::{App, Associations};
 
 pub mod list;
 #[doc(inline)]
@@ -12,26 +12,25 @@ pub use list::List;
 pub mod mime_info;
 
 use mime::Mime;
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    path::PathBuf,
-    sync::Arc,
-};
+use std::{collections::BTreeSet, path::PathBuf, sync::Arc};
 #[cfg(feature = "tokio")]
 use tokio::fs::File;
 
 pub fn apps_for_mime<'a>(
     mime: &'a Mime,
-    apps: &'a BTreeMap<Arc<str>, Arc<App>>,
+    associations: &'a Associations,
 ) -> impl Iterator<Item = (&'a Arc<str>, &'a Arc<App>)> + 'a {
-    apps.iter().filter(|(_, app)| app.mime_types.contains(mime))
+    associations
+        .by_app_id
+        .iter()
+        .filter(|(_, app)| app.mime_types.contains(mime))
 }
 
 /// Known mime-types which have configured applications
-pub fn configured_mime_types(apps: &BTreeMap<Arc<str>, Arc<App>>) -> BTreeSet<Mime> {
+pub fn configured_mime_types(associations: &Associations) -> BTreeSet<Mime> {
     let mut bset = BTreeSet::new();
 
-    apps.iter().for_each(|(_, app)| {
+    associations.by_app_id.iter().for_each(|(_, app)| {
         app.mime_types.iter().for_each(|mime_type| {
             if !bset.contains(mime_type) {
                 bset.insert(mime_type.clone());
